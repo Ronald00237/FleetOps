@@ -88,22 +88,22 @@ public class VehicleAssignment {
     public Optional<Instant> getEndedAt() {
         return Optional.ofNullable(endedAt);
     }
-
     public void end(Instant endedAt) {
+
         if (this.endedAt != null) {
-            throw new IllegalStateException(
+            throw new com.ronald.fleetops.assignment.domain.VehicleAssignmentAlreadyEndedException(
                     "Assignment has already ended"
             );
         }
 
         if (endedAt == null) {
-            throw new IllegalArgumentException(
+            throw new com.ronald.fleetops.assignment.domain.InvalidAssignmentDateException(
                     "End date must not be null"
             );
         }
 
         if (!endedAt.isAfter(startedAt)) {
-            throw new IllegalArgumentException(
+            throw new com.ronald.fleetops.assignment.domain.InvalidAssignmentDateException(
                     "End date must be after start date"
             );
         }

@@ -14,11 +14,15 @@ import java.util.LinkedHashMap;
 
 import com.ronald.fleetops.driver.application.exception.DuplicateDriverLicenseException;
 import java.util.Map;
+import com.ronald.fleetops.assignment.application.exception.VehicleAssignmentNotFoundException;
+import com.ronald.fleetops.assignment.application.exception.InvalidVehicleAssignmentException;
+import com.ronald.fleetops.assignment.domain.VehicleAssignmentAlreadyEndedException;
+import com.ronald.fleetops.assignment.domain.InvalidAssignmentDateException;
     @RestControllerAdvice
     public class GlobalExceptionHandler {
 
         @ExceptionHandler(DuplicateVehicleVinException.class)
-        public ResponseEntity<ApiErrorResponse> handleDuplicateVehicleVin(
+        public ResponseEntity<com.ronald.fleetops.shared.api.ApiErrorResponse> handleDuplicateVehicleVin(
                 DuplicateVehicleVinException exception,
                 HttpServletRequest request
         ) {
@@ -122,6 +126,72 @@ import java.util.Map;
                 HttpServletRequest request
         ) {
             HttpStatus status = HttpStatus.NOT_FOUND;
+
+            ApiErrorResponse response = new com.ronald.fleetops.shared.api.ApiErrorResponse(
+                    status.value(),
+                    status.getReasonPhrase(),
+                    exception.getMessage(),
+                    request.getRequestURI()
+            );
+
+            return ResponseEntity.status(status).body(response);
+        }
+        @ExceptionHandler(VehicleAssignmentNotFoundException.class)
+        public ResponseEntity<ApiErrorResponse> handleVehicleAssignmentNotFound(
+                VehicleAssignmentNotFoundException exception,
+                HttpServletRequest request
+        ) {
+            HttpStatus status = HttpStatus.NOT_FOUND;
+
+            ApiErrorResponse response = new ApiErrorResponse(
+                    status.value(),
+                    status.getReasonPhrase(),
+                    exception.getMessage(),
+                    request.getRequestURI()
+            );
+
+            return ResponseEntity.status(status).body(response);
+        }
+        @ExceptionHandler(InvalidVehicleAssignmentException.class)
+        public ResponseEntity<ApiErrorResponse> handleInvalidVehicleAssignment(
+                InvalidVehicleAssignmentException exception,
+                HttpServletRequest request
+        ) {
+            HttpStatus status = HttpStatus.CONFLICT;
+
+            ApiErrorResponse response = new ApiErrorResponse(
+                    status.value(),
+                    status.getReasonPhrase(),
+                    exception.getMessage(),
+                    request.getRequestURI()
+            );
+
+            return ResponseEntity.status(status).body(response);
+        }
+
+        @ExceptionHandler(VehicleAssignmentAlreadyEndedException.class)
+        public ResponseEntity<ApiErrorResponse> handleAssignmentAlreadyEnded(
+                VehicleAssignmentAlreadyEndedException exception,
+                HttpServletRequest request
+        ) {
+            HttpStatus status = HttpStatus.CONFLICT;
+
+            ApiErrorResponse response = new ApiErrorResponse(
+                    status.value(),
+                    status.getReasonPhrase(),
+                    exception.getMessage(),
+                    request.getRequestURI()
+            );
+
+            return ResponseEntity.status(status).body(response);
+        }
+
+        @ExceptionHandler(InvalidAssignmentDateException.class)
+        public ResponseEntity<ApiErrorResponse> handleInvalidAssignmentDate(
+                InvalidAssignmentDateException exception,
+                HttpServletRequest request
+        ) {
+            HttpStatus status = HttpStatus.BAD_REQUEST;
 
             ApiErrorResponse response = new ApiErrorResponse(
                     status.value(),
