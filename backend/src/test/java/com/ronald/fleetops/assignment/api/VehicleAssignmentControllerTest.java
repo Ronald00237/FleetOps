@@ -3,6 +3,7 @@ package com.ronald.fleetops.assignment.api;
 import com.ronald.fleetops.assignment.application.service.VehicleAssignmentService;
 import com.ronald.fleetops.assignment.domain.VehicleAssignment;
 import com.ronald.fleetops.assignment.infrastructure.persistence.jpa.SpringDataVehicleAssignmentJpaRepository;
+import org.springframework.test.web.servlet.ResultActions;
 
 import com.ronald.fleetops.vehicle.application.service.VehicleService;
 import com.ronald.fleetops.vehicle.domain.Vehicle;
@@ -276,17 +277,17 @@ public class VehicleAssignmentControllerTest {
         UUID unknownVehicleId = UUID.randomUUID();
 
         String json = """
-                {
-                    "vehicleId": "%s",
-                    "driverId": "%s",
-                    "startedAt": "2026-12-17T10:00:00Z"
-                }
-                """.formatted(
+            {
+                "vehicleId": "%s",
+                "driverId": "%s",
+                "startedAt": "2026-12-17T10:00:00Z"
+            }
+            """.formatted(
                 unknownVehicleId,
                 driver.getId()
         );
 
-        mockMvc.perform(
+        ResultActions result = mockMvc.perform(
                         post("/api/v1/assignments")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(json)
@@ -298,6 +299,8 @@ public class VehicleAssignmentControllerTest {
                         "Vehicle not found with id " + unknownVehicleId))
                 .andExpect(jsonPath("$.path")
                         .value("/api/v1/assignments"));
+
+        assertErrorResponse(result);
     }
 
     @Test
@@ -330,7 +333,7 @@ public class VehicleAssignmentControllerTest {
                 unknownDriverId
         );
 
-        mockMvc.perform(
+        ResultActions result = mockMvc.perform(
                         post("/api/v1/assignments")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(json)
@@ -342,6 +345,8 @@ public class VehicleAssignmentControllerTest {
                         "Driver not found with id " + unknownDriverId))
                 .andExpect(jsonPath("$.path")
                         .value("/api/v1/assignments"));
+
+        assertErrorResponse(result);
     }
 
     @Test
@@ -356,7 +361,7 @@ public class VehicleAssignmentControllerTest {
                 }
                 """;
 
-        mockMvc.perform(
+        ResultActions result = mockMvc.perform(
                         patch(
                                 "/api/v1/assignments/{id}/end",
                                 unknownAssignmentId
@@ -371,6 +376,8 @@ public class VehicleAssignmentControllerTest {
                 .andExpect(jsonPath("$.path").value(
                         "/api/v1/assignments/"
                                 + unknownAssignmentId + "/end"));
+
+        assertErrorResponse(result);
     }
 
     @Test
@@ -423,7 +430,7 @@ public class VehicleAssignmentControllerTest {
                 driver2.getId()
         );
 
-        mockMvc.perform(
+        ResultActions result = mockMvc.perform(
                         post("/api/v1/assignments")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(json)
@@ -435,6 +442,8 @@ public class VehicleAssignmentControllerTest {
                         "Vehicle already has an active assignment"))
                 .andExpect(jsonPath("$.path")
                         .value("/api/v1/assignments"));
+
+        assertErrorResponse(result);
 
         assertEquals(1L, assignmentJpaRepository.count());
     }
@@ -493,7 +502,7 @@ public class VehicleAssignmentControllerTest {
                 driver.getId()
         );
 
-        mockMvc.perform(
+        ResultActions result = mockMvc.perform(
                         post("/api/v1/assignments")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(json)
@@ -505,6 +514,8 @@ public class VehicleAssignmentControllerTest {
                         "Driver already has an active assignment"))
                 .andExpect(jsonPath("$.path")
                         .value("/api/v1/assignments"));
+
+        assertErrorResponse(result);
 
         assertEquals(1L, assignmentJpaRepository.count());
     }
@@ -547,7 +558,7 @@ public class VehicleAssignmentControllerTest {
                 driver.getId()
         );
 
-        mockMvc.perform(
+        ResultActions result = mockMvc.perform(
                         post("/api/v1/assignments")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(json)
@@ -559,6 +570,8 @@ public class VehicleAssignmentControllerTest {
                         "Inactive drivers cannot be assigned to vehicles"))
                 .andExpect(jsonPath("$.path")
                         .value("/api/v1/assignments"));
+
+        assertErrorResponse(result);
 
         assertEquals(0L, assignmentJpaRepository.count());
     }
@@ -606,7 +619,7 @@ public class VehicleAssignmentControllerTest {
                 }
                 """;
 
-        mockMvc.perform(
+        ResultActions result = mockMvc.perform(
                         patch(
                                 "/api/v1/assignments/{id}/end",
                                 assignment.getId()
@@ -622,6 +635,8 @@ public class VehicleAssignmentControllerTest {
                 .andExpect(jsonPath("$.path").value(
                         "/api/v1/assignments/"
                                 + assignment.getId() + "/end"));
+
+        assertErrorResponse(result);
     }
 
     @Test
@@ -662,7 +677,7 @@ public class VehicleAssignmentControllerTest {
                 }
                 """;
 
-        mockMvc.perform(
+        ResultActions result = mockMvc.perform(
                         patch(
                                 "/api/v1/assignments/{id}/end",
                                 assignment.getId()
@@ -678,6 +693,8 @@ public class VehicleAssignmentControllerTest {
                 .andExpect(jsonPath("$.path").value(
                         "/api/v1/assignments/"
                                 + assignment.getId() + "/end"));
+
+        assertErrorResponse(result);
     }
 
     @Test
@@ -688,7 +705,7 @@ public class VehicleAssignmentControllerTest {
                 {}
                 """;
 
-        mockMvc.perform(
+        ResultActions result = mockMvc.perform(
                         post("/api/v1/assignments")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(json)
@@ -699,5 +716,29 @@ public class VehicleAssignmentControllerTest {
                 .andExpect(jsonPath("$.fieldErrors.vehicleId").exists())
                 .andExpect(jsonPath("$.fieldErrors.driverId").exists())
                 .andExpect(jsonPath("$.fieldErrors.startedAt").exists());
+
+        assertErrorResponse(result);
+    }
+
+    private void assertErrorResponse(ResultActions result)
+            throws Exception {
+
+        result
+                .andExpect(jsonPath("$.message").isNotEmpty())
+                .andExpect(jsonPath("$.path").isNotEmpty())
+                .andExpect(jsonPath("$.timestamp").isString())
+                .andExpect(jsonPath("$.timestamp").isNotEmpty())
+                .andExpect(jsonPath("$.trace").doesNotHaveJsonPath())
+                .andExpect(jsonPath("$.stackTrace").doesNotHaveJsonPath())
+                .andExpect(jsonPath("$.exception").doesNotHaveJsonPath());
+
+        String responseBody = result.andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        String timestamp = com.jayway.jsonpath.JsonPath.read(
+                responseBody, "$.timestamp");
+
+        Instant.parse(timestamp);
     }
 }
